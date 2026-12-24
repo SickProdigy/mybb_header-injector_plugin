@@ -80,8 +80,9 @@ function header_injector_ensure_settings()
     }
 
     $fields = array(
-        'matomo' => array('Matomo tracking code', 'Paste the complete trusted Matomo script including script tags. Leave blank to disable. Remove any old theme copy first.', 'textarea', ''),
-        'html' => array('Additional head HTML', 'Trusted HTML only. Scripts run for every visitor. Add scripts, meta or link tags in display order. MyBB template expressions are not evaluated.', 'textarea', '')
+        // Retain the original key so existing installations keep their saved code.
+        'matomo' => array('Analytics and tracking code', 'Paste the complete snippet from your analytics provider, including script tags. Leave blank to disable. Remove any old theme copy first.', 'textarea', ''),
+        'html' => array('Additional head HTML', 'Trusted HTML only. Scripts run for every visitor. Add advertising scripts, meta or link tags in display order. MyBB template expressions are not evaluated.', 'textarea', '')
     );
 
     $order = 0;

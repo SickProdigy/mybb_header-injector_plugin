@@ -59,11 +59,14 @@ $matomo = '<script>var _paq = window._paq || [];</script>';
 $html = '<meta name="example" content="{$literal}">';
 foreach ($db->rows['settings'] as $id => $row) {
     if ($row['name'] === 'header_injector_matomo') {
+        $analyticsId = $id;
+        $db->rows['settings'][$id]['title'] = 'Matomo tracking code';
         $db->rows['settings'][$id]['value'] = $matomo;
     }
 }
 header_injector_deactivate();
 header_injector_activate();
+check_result($db->rows['settings'][$analyticsId]['title'] === 'Analytics and tracking code', 'existing label not updated');
 check_result(header_injector_is_installed() && count($db->rows['settings']) === 2, 'settings duplicated');
 $mybb->settings['header_injector_html'] = $html;
 $head = $plugins->hooks['global_end'];
