@@ -1,34 +1,53 @@
 # Header Injector
 
-Keep analytics scripts and custom head HTML across MyBB 1.8 theme imports and reinstalls. The plugin stores settings in MyBB and changes rendered output without editing templates.
+Manage the code that goes inside your MyBB 1.8 forum’s HTML `<head>` from one place in the Admin CP. Add your analytics script or site verification tag once and it stays in place when you switch, import or reinstall a compatible theme.
 
-## Setup
+## How it works
 
-1. Upload the contents of `Upload/` to the forum root.
-2. In **Admin CP → Configuration → Plugins**, install and activate **Header Injector**.
+On each page load, MyBB renders the visitor’s theme. Header Injector then uses the `global_end` hook to append your saved code to the end of the rendered `headerinclude`. Your theme templates stay unchanged, so **you’ll see the code in the browser’s page source, but not in the template editor**.
+
+The plugin reads settings MyBB already has in memory. It makes no extra database queries to insert the snippets. Any external scripts you add can still affect how quickly the page loads in a browser.
+
+## Installation
+
+1. Upload the contents of `Upload/` to your MyBB forum root.
+2. Go to **Admin CP → Configuration → Plugins** and select **Install & Activate** for **Header Injector**.
 3. Open **Configuration → Settings → Header Injector**.
-4. Paste your provider’s complete snippet, including script tags, into **Analytics and tracking code**. Use **Additional head HTML** for advertising scripts such as the Google AdSense loader and other head-compatible tags. Save changes.
+4. Fill in either or both fields and save your changes. Leave a field blank to disable it.
 
-Only grant settings access to administrators trusted to run JavaScript for visitors. Snippets are raw HTML. MyBB template variables and PHP are not evaluated. Remove old hard-coded trackers before enabling them here. Only identical snippets in the rendered headerinclude are skipped.
+| Setting | What to paste |
+| --- | --- |
+| **Analytics and tracking code** | The complete tracking snippet from a provider such as Google Analytics or Matomo, including the `<script>` tags. |
+| **Additional head HTML** | Other tags intended for the `<head>`, such as the Google AdSense loader, a verification `<meta>` tag, a stylesheet link or custom JavaScript. |
 
-## Adding a JavaScript file
+The analytics snippet comes first. Tags in **Additional head HTML** follow in the order you enter them. Visible content such as an ad banner belongs in the page body.
 
-For a forum installed at the domain root, put a tag like this in **Additional head HTML** after uploading the file to the indicated path.
+**Only use trusted code.** Administrators who can edit these settings can run JavaScript in visitors’ browsers. The plugin inserts raw HTML and does not evaluate PHP or MyBB template expressions.
+
+## Example and verification
+
+Suppose you uploaded a script to `jscripts/custom.js` in your forum directory. If the forum is at the domain root, paste this into **Additional head HTML** and save.
 
 ```html
 <script src="/jscripts/custom.js" defer></script>
 ```
 
-Adjust the path for a forum installed in a subdirectory. You can also paste inline scripts, meta tags and link tags. Save changes to update all themes on the next page load.
+For a forum at `/forum/`, use `/forum/jscripts/custom.js` instead.
 
-## Scope and removal
+Open a public forum page, choose **View Page Source** and search for `custom.js`. You should find it once inside `<head>`. Switch themes and reload to check the same script appears without editing the new theme.
 
-At `global_end`, Header Injector appends the analytics snippet followed by the additional HTML to the rendered `headerinclude`. It leaves the visible page layout untouched. Pages that omit `headerinclude` or render it outside the global scope may skip the snippets. Admin CP is excluded.
+- **Missing code?** Check that the page uses MyBB’s standard `{$headerinclude}` variable inside `<head>`. Custom pages that bypass normal rendering may omit the snippets. The Admin CP is excluded.
+- **Duplicate code?** Remove old copies from your theme or other plugins. Header Injector skips a field only when its entire trimmed contents already appear exactly in the rendered `headerinclude`. Different formatting or extra tags in the same field can prevent a match.
 
-To refresh the field labels after updating an existing installation, deactivate and reactivate the plugin. Saved snippets are preserved.
+## Updates and removal
 
-Deactivate to pause injection while keeping settings. Uninstall deletes the settings. Manually added theme snippets remain in place.
+- **Updating the plugin** — Upload the updated files, then deactivate and reactivate to refresh the settings labels. Your saved code is preserved.
+- **Changing themes** — No plugin reactivation is needed.
+- **Deactivating** — Stops injection and keeps your settings.
+- **Uninstalling** — Deletes the plugin settings and saved snippets. Any code added manually to themes stays in place.
 
-Run `php tests/header_injector_test.php` for isolated lifecycle and rendering checks.
+## Development
+
+Run `php tests/header_injector_test.php` from the repository root for isolated settings and rendering checks.
 
 Copyright 2026 SickProdigy. GPL-3.0-only.
